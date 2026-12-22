@@ -1,54 +1,165 @@
-# Vietnam Game Market 2026 – Mini Starter (SQLite)
+# Vietnam Game Market 2026
 
-## Data provenance and limitation
-The included data is a **50-row mini subset of the first 50 ranked observations** in Kaggle's *Video Game Sales* dataset (Gregory Smith; VGChartz scrape). It is real historical video-game sales data, but it is **not Vietnam-only data and not 2026 data**. The sales fields represent millions of copies, not money/revenue.
+A mini web application for exploring and managing video game sales data, built with **Python Flask, SQLite, HTML, CSS, and JavaScript**.
 
-Kaggle dataset: https://www.kaggle.com/datasets/gregorut/videogamesales
-CSV mirror used to verify the source rows: https://github.com/CodingwithO/VideoGameSales/blob/master/vgsales.csv
+## Project Overview
 
-The source contains 16,598 observations with title, platform, release year, genre, publisher and regional/global sales. This project keeps the first 50 ranks for a small learning database.
+Vietnam Game Market 2026 is a learning project that demonstrates database design, backend API development, user authentication, and frontend integration.
 
-## Files
-- `data/publishers.csv`: publisher dimension
-- `data/platforms.csv`: platform dimension
-- `data/games.csv`: game/platform records
-- `data/sales.csv`: regional and global sales
-- `database/schema.sql`: SQLite schema and example queries
-- `scripts/import_data.py`: imports CSV files into SQLite
-- `database/game_market.db`: ready-made database
+The application uses a relational SQLite database to manage game information, platforms, publishers, and regional sales data.
 
-## Relationships
-- publishers 1 -> many games
-- platforms 1 -> many games
-- games 1 -> 1 sales record
+**Data limitation:** The current dataset is a small subset of historical video game sales data. It is not Vietnam-specific data and does not represent actual 2026 market statistics. Sales figures represent millions of copies sold, not revenue.
 
-## Run on Windows / VS Code
-1. Extract the ZIP and open the folder in VS Code.
-2. Open Terminal > New Terminal.
-3. Optional virtual environment:
-   `python -m venv .venv`
-   `.venv\Scripts\activate`
-4. Import the CSVs:
-   `python scripts/import_data.py`
-5. SQLite database will be at `database/game_market.db`.
+## Features
 
-This starter uses only Python's standard library; no pip install is required.
+- User registration and login
+- Session-based authentication
+- Role-based access control
+- Game data dashboard
+- Search and filter games
+- Top 5 games overview
+- REST API integration
+- Game data management (CRUD)
+- SQLite database integration
+- Parameterized SQL queries for safer database operations
 
-## Check the database
-Use the VS Code SQLite extension or DB Browser for SQLite. Example Python:
+## Tech Stack
 
-    import sqlite3
-    conn = sqlite3.connect("database/game_market.db")
-    result = conn.execute(
-        "SELECT g.game_name, p.platform_name, s.global_sales_m "
-        "FROM games g JOIN platforms p USING(platform_id) "
-        "JOIN sales s USING(game_id) "
-        "ORDER BY s.global_sales_m DESC LIMIT 10"
-    ).fetchall()
-    print(result)
-    conn.close()
+| Component | Technology |
+|---|---|
+| Backend | Python, Flask |
+| Database | SQLite |
+| Frontend | HTML, CSS, JavaScript |
+| API | REST API |
+| Authentication | Session-based authentication |
+| Version Control | Git, GitHub |
 
-## Suggested next step
-Once this database works, build a FastAPI server with endpoints `/api/games`, `/api/summary`, `/api/sales/by-genre`, and `/api/sales/by-platform`; then build a JavaScript client with Chart.js.
+## Project Structure
 
-Do not create monthly 2026 time-series metrics from this source: it has no monthly observation field. For a genuine Vietnam 2026 market dashboard, a Vietnam-specific dataset/report with a defined measurement period and source will be needed.
+```text
+Vietnam_Game_Market_2026/
+│
+├── backend/
+│   ├── app.py
+│   ├── auth.py
+│   ├── db.py
+│   └── games.py
+│
+├── database/
+│   ├── schema.sql
+│   └── game_market.db
+│
+├── data/
+│   ├── game_market_raw_combined.csv
+│   ├── games.csv
+│   ├── platforms.csv
+│   ├── publishers.csv
+│   └── sales.csv
+│
+├── frontend/
+│   └── index.html
+│
+├── scripts/
+│   ├── clean_data.py
+│   ├── import_data.py
+│   ├── init_db.py
+│   └── update_schema.py
+│
+├── .gitignore
+├── README.md
+└── requirements.txt
+```
+
+## Database Design
+
+The database contains the following main tables:
+
+- **users** – stores user accounts and roles.
+- **games** – stores game information.
+- **platforms** – stores gaming platforms.
+- **publishers** – stores publisher information.
+- **game_sales** – stores regional and global sales for each game-platform combination.
+
+### Relationships
+
+- One publisher can publish multiple games.
+- One game can be available on multiple platforms.
+- One platform can contain multiple games.
+- Each game-platform combination has one sales record.
+
+The `game_sales` table uses a composite primary key consisting of `game_id` and `platform_id`.
+
+## Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/lapdeptraI/Vietnam_Game_Market_2026.git
+cd Vietnam_Game_Market_2026
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Initialize the database
+
+Follow the database initialization and data import scripts in the `scripts/` directory.
+
+Do not overwrite an existing database unless you intend to recreate its data.
+
+### 5. Run the Flask application
+
+```bash
+python backend/app.py
+```
+
+Open the local application URL shown in the terminal.
+
+## API Overview
+
+The application provides API endpoints for authentication and game data management.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/games/` | Retrieve game records |
+| POST | `/api/games/` | Add a game-platform record |
+| PUT | `/api/games/{game_id}/{platform_id}` | Update regional sales |
+| Register | Authentication API | Create an account |
+| Login | Authentication API | Authenticate a user |
+| Logout | Authentication API | End a user session |
+
+*Refer to the backend source code for the exact authentication endpoint paths and currently supported operations.*
+
+## Security
+
+The project applies basic security practices:
+
+- Parameterized SQL queries to help prevent SQL injection.
+- Input validation for API requests.
+- Authentication and authorization checks.
+- Password hashing.
+- Session management.
+- Sensitive configuration and local database files excluded from version control where appropriate.
+
+## Future Improvements
+
+- Complete and test all CRUD operations.
+- Improve admin and user permission management.
+- Add more dashboard visualizations.
+- Improve API error handling and validation.
+- Expand the dataset with reliable Vietnam-specific market data.
