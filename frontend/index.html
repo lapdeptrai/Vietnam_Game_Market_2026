@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vietnam Game Market | Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#26334c;
+      --text:#e8eefb;--muted:#91a0ba;--accent:#7c9cff;--accent2:#4dd4ac;
+      --danger:#ff6b78;--warning:#f6c76b;--shadow:0 18px 45px rgba(0,0,0,.22)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 80% 0%,#18274b 0,transparent 30%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer;border:0}
+    .hidden{display:none!important}
+    .app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+    aside{background:#0e1628;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:26px}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7c9cff,#5b5ce2);display:grid;place-items:center;font-size:20px;font-weight:800}
+    .brand strong{display:block;font-size:14px;letter-spacing:.2px}.brand small{color:var(--muted);font-size:11px}
+    .nav-label{font-size:10px;color:#71819d;font-weight:700;letter-spacing:1.4px;padding:0 12px;margin-bottom:8px}
+    .nav{display:grid;gap:5px}
+    .nav button{background:transparent;color:#aab7ce;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px}
+    .nav button.active,.nav button:hover{background:#1b2944;color:#fff}
+    .nav .ico{width:19px;text-align:center;font-size:16px}
+    .side-note{margin-top:auto;border:1px solid var(--line);background:#121d32;padding:13px;border-radius:12px;color:var(--muted);font-size:11px}
+    main{min-width:0;padding:26px 30px 40px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+    .eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase}
+    h1{font-size:25px;margin:4px 0 0;letter-spacing:-.6px}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .role-chip,.user-chip{background:var(--panel);border:1px solid var(--line);padding:8px 11px;border-radius:10px;color:#c7d2e7;font-size:12px}
+    .user-chip{display:flex;align-items:center;gap:8px}
+    .avatar{width:26px;height:26px;border-radius:8px;background:#344b79;display:grid;place-items:center;font-weight:700;color:#fff}
+    .btn{padding:9px 13px;border-radius:9px;background:#263653;color:#eaf0ff;border:1px solid #344768;font-weight:600}
+    .btn:hover{filter:brightness(1.12)}.btn.primary{background:linear-gradient(135deg,#718fff,#5b65df);border:0;color:white}
+    .btn.danger{background:#3a202c;border-color:#653342;color:#ff9aa3}.btn.ghost{background:transparent}
+    .grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+    .card{background:linear-gradient(180deg,rgba(22,33,55,.98),rgba(17,26,44,.98));border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow);min-width:0}
+    .kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+    .kpi-icon{width:31px;height:31px;border-radius:9px;background:#26395f;display:grid;place-items:center}
+    .kpi-value{font-size:25px;font-weight:750;margin:11px 0 2px;letter-spacing:-.7px}
+    .kpi-sub{font-size:11px;color:var(--muted)}
+    .charts{grid-template-columns:1.35fr 1fr;margin-bottom:17px}
+    .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+    .card-head h2{font-size:14px;margin:0}.muted{color:var(--muted)}
+    .chart-wrap{height:230px;position:relative}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 13px}
+    .section-head h2{font-size:17px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+    .filters{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+    .control{background:#0e1729;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 11px;outline:none;min-width:145px}
+    .control:focus{border-color:var(--accent)}
+    .search{min-width:220px;flex:1}
+    .table-card{padding:0;overflow:hidden}
+    .table-scroll{overflow:auto}
+    table{border-collapse:collapse;width:100%;min-width:750px}
+    th,td{padding:12px 15px;text-align:left;border-bottom:1px solid #24314a;white-space:nowrap}
+    th{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#8494b0;background:#111b2e}
+    td{font-size:12px;color:#dce5f6}tbody tr:hover{background:#18243a}
+    .game-cell{display:flex;align-items:center;gap:10px}.game-thumb{width:31px;height:31px;border-radius:9px;background:#293c61;display:grid;place-items:center;color:#a9beff;font-weight:800}
+    .game-name{font-weight:650}.subline{font-size:10px;color:var(--muted)}
+    .tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#243452;color:#b8caff;font-size:10px}
+    .actions{display:flex;gap:6px}.icon-btn{background:#202e48;border:1px solid #30415f;color:#cbd8f1;border-radius:7px;padding:5px 8px}.icon-btn.delete{color:#ff9aa3}
+    .table-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;color:var(--muted);font-size:11px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,15,.72);display:grid;place-items:center;padding:18px;z-index:10}
+    .modal{width:min(520px,100%);background:#141f34;border:1px solid #344461;border-radius:16px;padding:21px;box-shadow:0 25px 80px #0009}
+    .modal h2{margin:0 0 4px;font-size:18px}.modal p{margin:0 0 17px;color:var(--muted);font-size:12px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#aab8d0}
+    .field input,.field select{width:100%;background:#0d1729;border:1px solid #30415f;color:#fff;padding:10px;border-radius:8px;min-width:0}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 0%,#253c70 0,transparent 45%),#0b1020}
+    .login-box{width:min(410px,100%);padding:30px;background:#141f34;border:1px solid #334461;border-radius:18px;box-shadow:var(--shadow)}
+    .login-box .brand{padding:0;margin-bottom:25px}.login-box h1{font-size:22px}.login-box>p{color:var(--muted);font-size:12px;margin:7px 0 22px}
+    .login-box .field{margin:12px 0}.login-box .btn{width:100%;margin-top:12px;padding:11px}
+    .demo-accounts{background:#0d1729;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:17px;color:var(--muted);font-size:11px;line-height:1.8}
+    .toast{position:fixed;right:22px;bottom:22px;background:#1d3450;border:1px solid #45658b;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:30}
+    .empty{text-align:center;padding:35px;color:var(--muted)}
+    .disclaimer{font-size:10px;color:#8190aa;margin-top:14px}
+    @media(max-width:950px){.app{grid-template-columns:75px 1fr}aside{padding:20px 10px}.brand{justify-content:center;padding:0}.brand-text,.nav-label,.nav button .nav-text,.side-note{display:none}.nav button{justify-content:center;padding:12px}.kpis{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:650px){main{padding:19px 14px}.topbar{align-items:flex-start}.top-actions{flex-wrap:wrap;justify-content:flex-end}.charts{grid-template-columns:1fr}.kpis{gap:9px}.kpi-value{font-size:21px}.role-chip{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}h1{font-size:21px}}
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="brand"><div class="brand-mark">G</div><div class="brand-text"><strong>GAME MARKET</strong><small>Vietnam market analytics · Demo</small></div></div>
+      <div class="eyebrow">Welcome back</div>
+      <h1>Đăng nhập hệ thống</h1>
+      <p>Đăng nhập để truy cập bảng điều khiển dữ liệu game.</p>
+      <form id="loginForm">
+        <div class="field"><label for="username">Tài khoản</label><input id="username" autocomplete="username" placeholder="Nhập tài khoản" required /></div>
+        <div class="field"><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required /></div>
+        <button class="btn primary" type="submit">Đăng nhập</button>
+      </form>
+      <div class="disclaimer">
+        Đăng nhập bằng tài khoản đã đăng ký trong hệ thống.
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="app hidden">
+    <aside>
+      <div class="brand"><div class="brand-mark">G</div><div class="brand-text"><strong>GAME MARKET</strong><small>Analytics workspace</small></div></div>
+      <div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav">
+          <button class="active" data-page="dashboard"><span class="ico">▦</span><span class="nav-text">Dashboard</span></button>
+          <button data-page="games"><span class="ico">▣</span><span class="nav-text">Quản lý Games</span></button>
+        </nav>
+      </div>
+      <div class="side-note">Dữ liệu demo lấy từ bộ Video Game Sales. Doanh số được tính bằng triệu bản bán ra, không phải doanh thu tiền tệ.</div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow">Vietnam Game Market · Learning project</div><h1 id="pageTitle">Dashboard Overview</h1></div>
+        <div class="top-actions">
+          <span id="roleChip" class="role-chip">ADMIN ACCESS</span>
+          <div class="user-chip"><span class="avatar" id="avatar">A</span><span id="userLabel">Admin</span></div>
+          <button class="btn ghost" id="logoutBtn">Đăng xuất ↗</button>
+        </div>
+      </header>
+
+      <section id="dashboardPage">
+        <div class="grid kpis">
+          <div class="card"><div class="kpi-top"><span>Tổng số bản ghi game</span><span class="kpi-icon">🎮</span></div><div class="kpi-value" id="kpiGames">—</div><div class="kpi-sub">Game / platform releases</div></div>
+          <div class="card"><div class="kpi-top"><span>Global Sales</span><span class="kpi-icon">🌐</span></div><div class="kpi-value" id="kpiSales">—</div><div class="kpi-sub">Triệu bản bán ra</div></div>
+          <div class="card"><div class="kpi-top"><span>Thể loại game</span><span class="kpi-icon">🧩</span></div><div class="kpi-value" id="kpiGenres">—</div><div class="kpi-sub">Số genre khác nhau</div></div>
+          <div class="card"><div class="kpi-top"><span>Nhà phát hành</span><span class="kpi-icon">🏢</span></div><div class="kpi-value" id="kpiPublishers">—</div><div class="kpi-sub">Publisher trong dữ liệu</div></div>
+        </div>
+        
+        <div class="grid charts">
+            <div class="card">
+                <div class="card-head">
+                    <h2 id="salesChartTitle">Global Sales theo Genre</h2>
+
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <select id="chartGroupSelect" class="control">
+                            <option value="genre">Genre</option>
+                            <option value="platform">Platform</option>
+                        </select>
+
+                        <span class="muted">Triệu bản</span>
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="section-head">
+            <div>
+                <h2 id="topGamesTitle">Top 5 Games</h2>
+                <p id="topGamesDescription">
+                    5 game có Global Sales cao nhất trong dữ liệu hiện tại
+                </p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label for="topGamesMode" class="muted">Hiển thị:</label>
+
+                <select id="topGamesMode" class="control">
+                    <option value="highest">Top 5 cao nhất</option>
+                    <option value="lowest">Top 5 thấp nhất</option>
+                </select>
+
+                <button class="btn" id="goGames">Xem danh sách →</button>
+            </div>
+        </div>
+
+
+
+        <div class="card table-card"><div class="table-scroll"><table><thead><tr><th>Game</th><th>Genre</th><th>Platform</th><th>Release year</th><th>Global sales (M)</th></tr></thead><tbody id="topGamesBody"></tbody></table></div></div>
+      </section>
+
+      <section id="gamesPage" class="hidden">
+        <div class="section-head"><div><h2>Danh sách Games</h2><p>Tra cứu và quản lý các bản ghi game trong dữ liệu mini</p></div><button id="addGameBtn" class="btn primary">＋ Thêm game</button></div>
+        <div class="filters">
+          <input id="searchInput" class="control search" placeholder="⌕  Tìm theo tên game..." />
+          <select id="genreFilter" class="control"><option value="">Tất cả Genre</option></select>
+          <select id="platformFilter" class="control"><option value="">Tất cả Platform</option></select>
+          <select id="yearFilter" class="control"><option value="">Tất cả năm</option></select>
+          <button id="resetFilters" class="btn">Reset</button>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll"><table><thead><tr><th>Game</th><th>Genre</th><th>Platform</th><th>Publisher</th><th>Year</th><th>Global sales (M)</th><th>Actions</th></tr></thead><tbody id="gamesBody"></tbody></table></div>
+          <div class="table-footer"><span id="recordCount">0 records</span><span>Mini dataset · Local demo</span></div>
+        </div>
+        <div class="disclaimer">Dữ liệu sẽ được đọc/ghi qua REST API và SQLite.</div>
+      </section>
+    </main>
+  </div>
+
+  <div id="gameModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 id="modalTitle">Thêm game mới</h2><p>Điền thông tin cơ bản cho bản ghi game.</p>
+      <form id="gameForm">
+        <div class="form-grid">
+          <div class="field full"><label for="gameName">Tên game *</label><input id="gameName" required maxlength="120" /></div>
+          <div class="field"><label for="gameGenre">Genre</label><input id="gameGenre" placeholder="Action, RPG..." /></div>
+          <div class="field"><label for="gamePlatform">Platform</label><input id="gamePlatform" placeholder="PC, PS4..." /></div>
+          <div class="field"><label for="gamePublisher">Publisher</label><input id="gamePublisher" placeholder="Publisher name" /></div>
+          <div class="field"><label for="gameYear">Release year</label><input id="gameYear" type="number" min="1950" max="2100" /></div>
+          <div class="field">
+            <label for="gameNaSales">NA Sales (triệu bản)</label>
+            <input id="gameNaSales" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="gameEuSales">EU Sales (triệu bản)</label>
+            <input id="gameEuSales" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="gameJpSales">JP Sales (triệu bản)</label>
+            <input id="gameJpSales" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="gameOtherSales">Other Sales (triệu bản)</label>
+            <input id="gameOtherSales" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="modal-actions"><button type="button" id="cancelModal" class="btn">Hủy</button><button type="submit" class="btn primary">Lưu dữ liệu</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+const STORAGE_KEY = "vgm_games_v1";
+const seedGames = [
+  {
+    "id": 1,
+    "name": "Wii Sports",
+    "genre": "Sports",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2006,
+    "sales": 82.74
+  },
+  {
+    "id": 2,
+    "name": "Super Mario Bros.",
+    "genre": "Platform",
+    "platform": "NES",
+    "publisher": "Nintendo",
+    "year": 1985,
+    "sales": 40.24
+  },
+  {
+    "id": 3,
+    "name": "Mario Kart Wii",
+    "genre": "Racing",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2008,
+    "sales": 35.82
+  },
+  {
+    "id": 4,
+    "name": "Wii Sports Resort",
+    "genre": "Sports",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2009,
+    "sales": 33.0
+  },
+  {
+    "id": 5,
+    "name": "Pokemon Red/Pokemon Blue",
+    "genre": "Role-Playing",
+    "platform": "GB",
+    "publisher": "Nintendo",
+    "year": 1996,
+    "sales": 31.37
+  },
+  {
+    "id": 6,
+    "name": "Tetris",
+    "genre": "Puzzle",
+    "platform": "GB",
+    "publisher": "Nintendo",
+    "year": 1989,
+    "sales": 30.26
+  },
+  {
+    "id": 7,
+    "name": "New Super Mario Bros.",
+    "genre": "Platform",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2006,
+    "sales": 30.01
+  },
+  {
+    "id": 8,
+    "name": "Wii Play",
+    "genre": "Misc",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2006,
+    "sales": 29.02
+  },
+  {
+    "id": 9,
+    "name": "New Super Mario Bros. Wii",
+    "genre": "Platform",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2009,
+    "sales": 28.62
+  },
+  {
+    "id": 10,
+    "name": "Duck Hunt",
+    "genre": "Shooter",
+    "platform": "NES",
+    "publisher": "Nintendo",
+    "year": 1984,
+    "sales": 28.31
+  },
+  {
+    "id": 11,
+    "name": "Nintendogs",
+    "genre": "Simulation",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2005,
+    "sales": 24.76
+  },
+  {
+    "id": 12,
+    "name": "Mario Kart DS",
+    "genre": "Racing",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2005,
+    "sales": 23.42
+  },
+  {
+    "id": 13,
+    "name": "Pokemon Gold/Pokemon Silver",
+    "genre": "Role-Playing",
+    "platform": "GB",
+    "publisher": "Nintendo",
+    "year": 1999,
+    "sales": 23.1
+  },
+  {
+    "id": 14,
+    "name": "Wii Fit",
+    "genre": "Sports",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2007,
+    "sales": 22.72
+  },
+  {
+    "id": 15,
+    "name": "Wii Fit Plus",
+    "genre": "Sports",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2009,
+    "sales": 22.0
+  },
+  {
+    "id": 16,
+    "name": "Kinect Adventures!",
+    "genre": "Misc",
+    "platform": "X360",
+    "publisher": "Microsoft Game Studios",
+    "year": 2010,
+    "sales": 21.82
+  },
+  {
+    "id": 17,
+    "name": "Grand Theft Auto V",
+    "genre": "Action",
+    "platform": "PS3",
+    "publisher": "Take-Two Interactive",
+    "year": 2013,
+    "sales": 21.4
+  },
+  {
+    "id": 18,
+    "name": "Grand Theft Auto: San Andreas",
+    "genre": "Action",
+    "platform": "PS2",
+    "publisher": "Take-Two Interactive",
+    "year": 2004,
+    "sales": 20.81
+  },
+  {
+    "id": 19,
+    "name": "Super Mario World",
+    "genre": "Platform",
+    "platform": "SNES",
+    "publisher": "Nintendo",
+    "year": 1990,
+    "sales": 20.61
+  },
+  {
+    "id": 20,
+    "name": "Brain Age: Train Your Brain in Minutes a Day",
+    "genre": "Misc",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2005,
+    "sales": 20.22
+  },
+  {
+    "id": 21,
+    "name": "Pokemon Diamond/Pokemon Pearl",
+    "genre": "Role-Playing",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2006,
+    "sales": 18.36
+  },
+  {
+    "id": 22,
+    "name": "Super Mario Land",
+    "genre": "Platform",
+    "platform": "GB",
+    "publisher": "Nintendo",
+    "year": 1989,
+    "sales": 18.14
+  },
+  {
+    "id": 23,
+    "name": "Super Mario Bros. 3",
+    "genre": "Platform",
+    "platform": "NES",
+    "publisher": "Nintendo",
+    "year": 1988,
+    "sales": 17.28
+  },
+  {
+    "id": 24,
+    "name": "Grand Theft Auto V",
+    "genre": "Action",
+    "platform": "X360",
+    "publisher": "Take-Two Interactive",
+    "year": 2013,
+    "sales": 16.38
+  },
+  {
+    "id": 25,
+    "name": "Grand Theft Auto: Vice City",
+    "genre": "Action",
+    "platform": "PS2",
+    "publisher": "Take-Two Interactive",
+    "year": 2002,
+    "sales": 16.15
+  },
+  {
+    "id": 26,
+    "name": "Pokemon Ruby/Pokemon Sapphire",
+    "genre": "Role-Playing",
+    "platform": "GBA",
+    "publisher": "Nintendo",
+    "year": 2002,
+    "sales": 15.85
+  },
+  {
+    "id": 27,
+    "name": "Pokemon Black/Pokemon White",
+    "genre": "Role-Playing",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2010,
+    "sales": 15.32
+  },
+  {
+    "id": 28,
+    "name": "Brain Age 2: More Training in Minutes a Day",
+    "genre": "Puzzle",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2005,
+    "sales": 15.3
+  },
+  {
+    "id": 29,
+    "name": "Gran Turismo 3: A-Spec",
+    "genre": "Racing",
+    "platform": "PS2",
+    "publisher": "Sony Computer Entertainment",
+    "year": 2001,
+    "sales": 14.98
+  },
+  {
+    "id": 30,
+    "name": "Call of Duty: Modern Warfare 3",
+    "genre": "Shooter",
+    "platform": "X360",
+    "publisher": "Activision",
+    "year": 2011,
+    "sales": 14.76
+  },
+  {
+    "id": 31,
+    "name": "Pokémon Yellow: Special Pikachu Edition",
+    "genre": "Role-Playing",
+    "platform": "GB",
+    "publisher": "Nintendo",
+    "year": 1998,
+    "sales": 14.64
+  },
+  {
+    "id": 32,
+    "name": "Call of Duty: Black Ops",
+    "genre": "Shooter",
+    "platform": "X360",
+    "publisher": "Activision",
+    "year": 2010,
+    "sales": 14.64
+  },
+  {
+    "id": 33,
+    "name": "Pokemon X/Pokemon Y",
+    "genre": "Role-Playing",
+    "platform": "3DS",
+    "publisher": "Nintendo",
+    "year": 2013,
+    "sales": 14.35
+  },
+  {
+    "id": 34,
+    "name": "Call of Duty: Black Ops 3",
+    "genre": "Shooter",
+    "platform": "PS4",
+    "publisher": "Activision",
+    "year": 2015,
+    "sales": 14.24
+  },
+  {
+    "id": 35,
+    "name": "Call of Duty: Black Ops II",
+    "genre": "Shooter",
+    "platform": "PS3",
+    "publisher": "Activision",
+    "year": 2012,
+    "sales": 14.03
+  },
+  {
+    "id": 36,
+    "name": "Call of Duty: Black Ops II",
+    "genre": "Shooter",
+    "platform": "X360",
+    "publisher": "Activision",
+    "year": 2012,
+    "sales": 13.73
+  },
+  {
+    "id": 37,
+    "name": "Call of Duty: Modern Warfare 2",
+    "genre": "Shooter",
+    "platform": "X360",
+    "publisher": "Activision",
+    "year": 2009,
+    "sales": 13.51
+  },
+  {
+    "id": 38,
+    "name": "Call of Duty: Modern Warfare 3",
+    "genre": "Shooter",
+    "platform": "PS3",
+    "publisher": "Activision",
+    "year": 2011,
+    "sales": 13.46
+  },
+  {
+    "id": 39,
+    "name": "Grand Theft Auto III",
+    "genre": "Action",
+    "platform": "PS2",
+    "publisher": "Take-Two Interactive",
+    "year": 2001,
+    "sales": 13.1
+  },
+  {
+    "id": 40,
+    "name": "Super Smash Bros. Brawl",
+    "genre": "Fighting",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2008,
+    "sales": 13.04
+  },
+  {
+    "id": 41,
+    "name": "Call of Duty: Black Ops",
+    "genre": "Shooter",
+    "platform": "PS3",
+    "publisher": "Activision",
+    "year": 2010,
+    "sales": 12.73
+  },
+  {
+    "id": 42,
+    "name": "Animal Crossing: Wild World",
+    "genre": "Simulation",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2005,
+    "sales": 12.27
+  },
+  {
+    "id": 43,
+    "name": "Mario Kart 7",
+    "genre": "Racing",
+    "platform": "3DS",
+    "publisher": "Nintendo",
+    "year": 2011,
+    "sales": 12.21
+  },
+  {
+    "id": 44,
+    "name": "Halo 3",
+    "genre": "Shooter",
+    "platform": "X360",
+    "publisher": "Microsoft Game Studios",
+    "year": 2007,
+    "sales": 12.14
+  },
+  {
+    "id": 45,
+    "name": "Grand Theft Auto V",
+    "genre": "Action",
+    "platform": "PS4",
+    "publisher": "Take-Two Interactive",
+    "year": 2014,
+    "sales": 11.98
+  },
+  {
+    "id": 46,
+    "name": "Pokemon HeartGold/Pokemon SoulSilver",
+    "genre": "Action",
+    "platform": "DS",
+    "publisher": "Nintendo",
+    "year": 2009,
+    "sales": 11.9
+  },
+  {
+    "id": 47,
+    "name": "Super Mario 64",
+    "genre": "Platform",
+    "platform": "N64",
+    "publisher": "Nintendo",
+    "year": 1996,
+    "sales": 11.89
+  },
+  {
+    "id": 48,
+    "name": "Gran Turismo 4",
+    "genre": "Racing",
+    "platform": "PS2",
+    "publisher": "Sony Computer Entertainment",
+    "year": 2004,
+    "sales": 11.66
+  },
+  {
+    "id": 49,
+    "name": "Super Mario Galaxy",
+    "genre": "Platform",
+    "platform": "Wii",
+    "publisher": "Nintendo",
+    "year": 2007,
+    "sales": 11.52
+  },
+  {
+    "id": 50,
+    "name": "Pokemon Omega Ruby/Pokemon Alpha Sapphire",
+    "genre": "Role-Playing",
+    "platform": "3DS",
+    "publisher": "Nintendo",
+    "year": 2014,
+    "sales": 11.33
+  }
+];
+let games = [];
+let currentUser = null;
+let editingId = null;
+let salesChart = null;
+
+
+
+async function loadGames() {
+    try {
+        const response = await fetch("/api/games?limit=100", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Không thể tải dữ liệu games");
+        }
+
+        const result = await response.json();
+
+        return result.data.map(game => ({
+            id: game.id,
+            game_id: game.game_id,
+            platform_id: game.platform_id,
+            name: game.name,
+            genre: game.genre,
+            platform: game.platform,
+            publisher: game.publisher,
+            year: game.year,
+            sales: game.sales,
+            na_sales: game.na_sales,
+            eu_sales: game.eu_sales,
+            jp_sales: game.jp_sales,
+            other_sales: game.other_sales
+        }));
+
+    } catch (error) {
+        console.error("Load games error:", error);
+        toast("Không thể tải dữ liệu games.");
+        return [];
+    }
+}
+
+
+function saveGames(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); }
+function isAdmin(){ return currentUser && currentUser.role === "admin"; }
+function toast(message){ const el=document.getElementById("toast"); el.textContent=message; el.classList.remove("hidden"); setTimeout(()=>el.classList.add("hidden"),2400); }
+function escapeHtml(value){ return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmt(n){ return Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2}); }
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            toast(result.message || "Đăng nhập thất bại.");
+            return;
+        }
+
+        currentUser = {
+            username: result.user.username,
+            name: result.user.username,
+            role: result.user.role
+        };
+
+        document.getElementById("password").value = "";
+
+        showApp();
+
+        toast("Đăng nhập thành công!");
+
+    } catch (error) {
+        toast("Không thể kết nối đến Server.");
+        console.error(error);
+    }
+});
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+        const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            toast(result.message || "Đăng xuất thất bại.");
+            return;
+        }
+
+        currentUser = null;
+
+        document.getElementById("app").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+
+        toast("Đã đăng xuất thành công!");
+
+    } catch (error) {
+        toast("Không thể kết nối đến Server.");
+        console.error(error);
+    }
+});
+function showApp(){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("userLabel").textContent=currentUser.name;
+  document.getElementById("avatar").textContent=currentUser.name[0];
+  document.getElementById("roleChip").textContent=isAdmin()?"ADMIN ACCESS":"VIEWER ACCESS";
+  document.getElementById("addGameBtn").classList.toggle("hidden",!isAdmin());
+  renderAll();
+}
+async function restoreSession() {
+    try {
+        const response = await fetch("/api/auth/me", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            currentUser = null;
+            return;
+        }
+
+        const result = await response.json();
+
+        currentUser = {
+            username: result.user.username,
+            name: result.user.username,
+            role: result.user.role
+        };
+
+        showApp();
+
+    } catch (error) {
+        console.error("Session restore error:", error);
+        currentUser = null;
+    }
+}
+
+restoreSession();
+
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>switchPage(btn.dataset.page)));
+document.getElementById("goGames").addEventListener("click",()=>switchPage("games"));
+document.getElementById("topGamesMode").addEventListener("change", renderTopGames);
+function switchPage(page){
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  document.getElementById("dashboardPage").classList.toggle("hidden",page!=="dashboard");
+  document.getElementById("gamesPage").classList.toggle("hidden",page!=="games");
+  document.getElementById("pageTitle").textContent=page==="dashboard"?"Dashboard Overview":"Quản lý Games";
+  if(page==="games") renderGames();
+}
+
+
+async function renderAll() {
+    games = await loadGames();
+
+    renderDashboard();
+    populateFilters();
+    renderGames();
+    renderTopGames();
+}
+
+
+
+function renderDashboard() {
+    // KPI
+    const total = games.reduce(
+        (sum, game) => sum + Number(game.sales || 0),
+        0
+    );
+
+    document.getElementById("kpiGames").textContent =
+        games.length.toLocaleString();
+
+    document.getElementById("kpiSales").textContent = fmt(total);
+
+    document.getElementById("kpiGenres").textContent =
+        new Set(games.map(g => g.genre).filter(Boolean)).size;
+
+    document.getElementById("kpiPublishers").textContent =
+        new Set(games.map(g => g.publisher).filter(Boolean)).size;
+
+    // Vẽ biểu đồ theo lựa chọn hiện tại
+    renderSalesChart();
+}
+
+
+function renderSalesChart() {
+    const groupBy = document.getElementById("chartGroupSelect").value;
+
+    const field = groupBy === "genre" ? "genre" : "platform";
+
+    const title = groupBy === "genre"
+        ? "Global Sales theo Genre"
+        : "Global Sales theo Platform";
+
+    document.getElementById("salesChartTitle").textContent = title;
+
+    // Gom tổng Global Sales
+    const salesMap = new Map();
+
+    games.forEach(game => {
+        const groupName = game[field] || "Unknown";
+        const sales = Number(game.sales) || 0;
+
+        salesMap.set(
+            groupName,
+            (salesMap.get(groupName) || 0) + sales
+        );
+    });
+
+    // Sắp xếp giảm dần theo Global Sales
+    const entries = [...salesMap.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+
+    const labels = entries.map(item => item[0]);
+    const values = entries.map(item => item[1]);
+
+    // Hủy biểu đồ cũ trước khi vẽ biểu đồ mới
+    if (salesChart) {
+        salesChart.destroy();
+    }
+
+    if (!window.Chart) return;
+
+    salesChart = new Chart(
+        document.getElementById("salesChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Global Sales (M)",
+                    data: values,
+                    backgroundColor: "#7895ff",
+                    borderRadius: 5
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#91a0ba"
+                        },
+                        grid: {
+                            color: "#26334c"
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#91a0ba"
+                        },
+                        grid: {
+                            color: "#26334c"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+document.getElementById("chartGroupSelect").addEventListener("change", renderSalesChart);
+
+
+
+function renderTopGames(){
+
+    // Lấy lựa chọn của người dùng
+    const mode = document.getElementById("topGamesMode").value;
+
+    // Sắp xếp game theo Global Sales
+    const sortedGames = [...games].sort((a, b) => {
+
+        const salesA = Number(a.sales) || 0;
+        const salesB = Number(b.sales) || 0;
+
+        if (mode === "highest") {
+            return salesB - salesA;
+        } else {
+            return salesA - salesB;
+        }
+    });
+
+    // Lấy 5 game đầu tiên sau khi sắp xếp
+    const selectedGames = sortedGames.slice(0, 5);
+
+    // Cập nhật tiêu đề
+    document.getElementById("topGamesTitle").textContent =
+        mode === "highest" ? "Top 5 Games" : "Bottom 5 Games";
+
+    document.getElementById("topGamesDescription").textContent =
+        mode === "highest"
+        ? "5 game có Global Sales cao nhất trong dữ liệu hiện tại"
+        : "5 game có Global Sales thấp nhất trong dữ liệu hiện tại";
+
+    // Hiển thị dữ liệu lên bảng
+    document.getElementById("topGamesBody").innerHTML =
+        selectedGames.map(g => `
+            <tr>
+                <td>
+                    <div class="game-cell">
+                        <div class="game-thumb">
+                            ${escapeHtml(g.name[0] || "G")}
+                        </div>
+                        <div>
+                            <div class="game-name">
+                                ${escapeHtml(g.name)}
+                            </div>
+                            <div class="subline">#${g.id}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <td>
+                    <span class="tag">${escapeHtml(g.genre)}</span>
+                </td>
+
+                <td>${escapeHtml(g.platform)}</td>
+
+                <td>${escapeHtml(g.year || "—")}</td>
+
+                <td><b>${fmt(g.sales)}</b></td>
+            </tr>
+        `).join("");
+}
+
+
+
+
+
+function populateFilters(){
+  const setOptions=(id,values,label)=>{const el=document.getElementById(id),old=el.value;el.innerHTML=`<option value="">${label}</option>`+[...values].sort().map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");el.value=old;};
+  setOptions("genreFilter",new Set(games.map(g=>g.genre).filter(Boolean)),"Tất cả Genre");
+  setOptions("platformFilter",new Set(games.map(g=>g.platform).filter(Boolean)),"Tất cả Platform");
+  setOptions("yearFilter",new Set(games.map(g=>g.year).filter(Boolean)),"Tất cả năm");
+}
+["searchInput","genreFilter","platformFilter","yearFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="searchInput"?"input":"change",renderGames));
+document.getElementById("resetFilters").addEventListener("click",()=>{["searchInput","genreFilter","platformFilter","yearFilter"].forEach(id=>document.getElementById(id).value="");renderGames();});
+function renderGames(){
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  const genre=document.getElementById("genreFilter").value,platform=document.getElementById("platformFilter").value,year=document.getElementById("yearFilter").value;
+  const filtered=games.filter(g=>(g.name||"").toLowerCase().includes(q)&&(!genre||g.genre===genre)&&(!platform||g.platform===platform)&&(!year||String(g.year)===year)).sort((a,b)=>a.name.localeCompare(b.name));
+  const body=document.getElementById("gamesBody");
+  body.innerHTML=filtered.length?filtered.map(g=>`<tr>
+    <td><div class="game-cell"><div class="game-thumb">${escapeHtml(g.name[0]||"G")}</div><div><div class="game-name">${escapeHtml(g.name)}</div><div class="subline">ID: ${g.id}</div></div></div></td>
+    <td><span class="tag">${escapeHtml(g.genre||"—")}</span></td><td>${escapeHtml(g.platform||"—")}</td><td>${escapeHtml(g.publisher||"—")}</td><td>${escapeHtml(g.year||"—")}</td><td><b>${fmt(g.sales)}</b></td>
+    <td>${isAdmin()?`<div class="actions"><button class="icon-btn" onclick="editGame(${g.game_id}, ${g.platform_id})" title="Sửa">✎</button><button class="icon-btn delete" onclick="deleteGame(${g.game_id}, ${g.platform_id})" title="Xóa">✕</button></div>`:`<span class="muted">View only</span>`}</td>
+  </tr>`).join(""):`<tr><td colspan="7" class="empty">Không tìm thấy dữ liệu phù hợp.</td></tr>`;
+  document.getElementById("recordCount").textContent=`Hiển thị ${filtered.length} / ${games.length} records`;
+}
+document.getElementById("addGameBtn").addEventListener("click",()=>openModal());
+
+
+function openModal(game = null) {
+    if (!isAdmin()) {
+        toast("Bạn không có quyền chỉnh sửa.");
+        return;
+    }
+
+    const form = document.getElementById("gameForm");
+    form.reset();
+
+    editingId = game ? game.id : null;
+
+    const isEditing = game !== null;
+
+    document.getElementById("modalTitle").textContent =
+        isEditing ? "Cập nhật doanh số game" : "Thêm game mới";
+
+    // Thông tin game
+    document.getElementById("gameName").value = game?.name || "";
+    document.getElementById("gameGenre").value = game?.genre || "";
+    document.getElementById("gamePlatform").value = game?.platform || "";
+    document.getElementById("gamePublisher").value = game?.publisher || "";
+    document.getElementById("gameYear").value = game?.year || "";
+
+    // Doanh số theo khu vực
+    document.getElementById("gameNaSales").value = game?.na_sales ?? 0;
+    document.getElementById("gameEuSales").value = game?.eu_sales ?? 0;
+    document.getElementById("gameJpSales").value = game?.jp_sales ?? 0;
+    document.getElementById("gameOtherSales").value = game?.other_sales ?? 0;
+
+    // PUT hiện chỉ cập nhật doanh số, không sửa thông tin game
+    ["gameName", "gameGenre", "gamePlatform", "gamePublisher", "gameYear"]
+        .forEach(id => {
+            document.getElementById(id).readOnly = isEditing;
+        });
+
+    document.getElementById("gameModal").classList.remove("hidden");
+}
+
+
+function closeModal(){document.getElementById("gameModal").classList.add("hidden");}
+document.getElementById("cancelModal").addEventListener("click",closeModal);
+document.getElementById("gameModal").addEventListener("click",e=>{if(e.target.id==="gameModal")closeModal();});
+
+
+
+
+document.getElementById("gameForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    if (!isAdmin()) {
+        toast("Bạn không có quyền thực hiện thao tác này.");
+        return;
+    }
+
+    const record = {
+        name: document.getElementById("gameName").value.trim(),
+        genre: document.getElementById("gameGenre").value.trim(),
+        platform: document.getElementById("gamePlatform").value.trim(),
+        publisher: document.getElementById("gamePublisher").value.trim(),
+        year: Number(document.getElementById("gameYear").value),
+
+        na_sales: Number(document.getElementById("gameNaSales").value || 0),
+        eu_sales: Number(document.getElementById("gameEuSales").value || 0),
+        jp_sales: Number(document.getElementById("gameJpSales").value || 0),
+        other_sales: Number(document.getElementById("gameOtherSales").value || 0)
+    };
+
+    const isEditing = editingId !== null;
+    const existingGame = isEditing
+        ? games.find(g => g.id === editingId)
+        : null;
+
+    if (isEditing && !existingGame) {
+        toast("Không tìm thấy bản ghi game.");
+        return;
+    }
+
+    const url = isEditing
+        ? `/api/games/${existingGame.game_id}/${existingGame.platform_id}`
+        : "/api/games/";
+
+    const method = isEditing ? "PUT" : "POST";
+
+    // PUT chỉ gửi doanh số; POST gửi toàn bộ thông tin
+    const payload = isEditing
+        ? {
+            na_sales: record.na_sales,
+            eu_sales: record.eu_sales,
+            jp_sales: record.jp_sales,
+            other_sales: record.other_sales
+        }
+        : record;
+
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            toast(result.message || "Thao tác thất bại.");
+            return;
+        }
+
+        toast(isEditing
+            ? "Cập nhật doanh số thành công!"
+            : "Thêm game thành công!"
+        );
+
+        editingId = null;
+        document.getElementById("gameForm").reset();
+        closeModal();
+
+        await renderAll();
+
+    } catch (error) {
+        console.error("Save game error:", error);
+        toast("Không thể kết nối đến Server.");
+    }
+});
+
+
+
+
+
+function editGame(gameId, platformId) {
+    if (!isAdmin()) {
+        toast("Bạn không có quyền chỉnh sửa.");
+        return;
+    }
+
+    const game = games.find(g =>
+        g.game_id === gameId &&
+        g.platform_id === platformId
+    );
+
+    if (game) {
+        openModal(game);
+    }
+}
+
+
+async function deleteGame(gameId, platformId) {
+    if (!isAdmin()) {
+        toast("Bạn không có quyền xóa game.");
+        return;
+    }
+
+    const game = games.find(g =>
+        g.game_id === gameId &&
+        g.platform_id === platformId
+    );
+
+    if (!game) {
+        toast("Không tìm thấy bản ghi game.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `Bạn có chắc muốn xóa "${game.name}" trên platform ${game.platform}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(
+            `/api/games/${gameId}/${platformId}`,
+            {
+                method: "DELETE",
+                credentials: "same-origin"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            toast(result.message || "Xóa game thất bại.");
+            return;
+        }
+
+        toast("Đã xóa bản ghi game thành công!");
+
+        await renderAll();
+
+    } catch (error) {
+        console.error("Delete game error:", error);
+        toast("Không thể kết nối đến Server.");
+    }
+}
+
+</script>
+</body>
+</html>
